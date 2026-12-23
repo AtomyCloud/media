@@ -1,0 +1,29 @@
+# Contributing to the ACWT collection
+
+## Before submission
+
+1. Obtain original work or a documented grant covering acquisition, the public repository, intended modifications, derivatives, downstream use and redistribution. Verify the terms for each format, preview and metadata. Review trademarks and possible implied endorsement separately. If anything is unclear, stop before uploading it anywhere public, including a branch or pull request.
+2. Keep the underlying private evidence with the designated reviewer. Agree on a public declaration or evidence reference that can be independently checked. A URL, an image search, an attribution or a contributor checkbox alone cannot clear artwork.
+3. Have a maintainer review the actual bytes and the complete license text. Require a separate ACWT decision for compatible terms and credit. Include applicable notices with the plugin. Exclude forced storefront credit, unknown rights and use restrictions from this profile. A maintainer must explicitly approve any expansion of the license list.
+
+## Create the records
+
+Use lowercase ASCII kebab case for slugs, IDs and variant names. Use permanent subject and rights IDs independent of site term IDs. File IDs are scoped to a subject. Save metadata as UTF-8 JSON. Preserve accents in names and aliases. Two subjects can have the same alias. Keep both records for later user selection.
+
+- Place [asset.json](schema/v1/asset.schema.json) under `assets/brands/<slug>/`, `assets/categories/<ancestor...>/<slug>/` or `assets/objects/<group>/<slug>/`. An ordered `ancestors` array is mandatory for categories, including `[]` for a root. Objects may have tags. Optional `names` maps locale to display name. List every file with its relative path from this repository root, file ID, role, variant, MIME type, width, height, byte count and SHA-256.
+- Store imports and previews in `variants/`. Name each raster `<variant>-<long-edge>.<extension>` and each vector `<variant>.<extension>`. Only put redistribution-cleared source files in `original/`. Use the source file ID in `derived_from` for an included original. When no original may be published, document the source and conversion in the rights record. Reuse an existing file for a preview when possible. This version rejects duplicate bytes. Use aliases for the same subject and request review before any cross-subject sharing.
+- Create [rights records](schema/v1/rights.schema.json) at `rights/<rights-id>.json`. Supply author, rightsholder, public source or declaration, public evidence, acquisition method, exact license, modifications, credit, trademark assessment, reviewer, review date and all explicit permission decisions. Use the actual review date in UTC and an exclusive expiry date or null. Use an empty restrictions array only after checking. Record exact approved digests in `approved_sha256`. Each file inherits the subject rights unless it names a reviewed override. A false ACWT or compatibility decision prevents selection. Unapproved public files fail even when unselected.
+- Put the complete applicable license in `LICENSES/<license>.txt` and bind its SHA-256 in `license_sha256`. Use `sha256sum` and `wc -c` on the actual files. Matching hashes verify integrity only. Reviewers must check the license text, evidence, and artwork personally. Review changes in bytes, terms, attribution and provenance again.
+- For each approved selection add an object such as `{"id":"subject-id","files":["tile-png","tile-webp"]}` to [the collection](collections/acwt.json). This illustrates the format only. Never copy synthetic test approvals. Require at least one import and a local PNG, JPEG or WebP preview per selected variant. An import can double as the preview. AVIF and SVG alone need another format. No direct input from a URL, a Git LFS pointer or a symlink.
+
+## Validation profile
+
+The checker accepts single-frame JPG/JPEG, PNG, WebP and AVIF with matching decoded dimensions and type. Review metadata for private material before submission. Passive SVG uses a zero-origin integer view box, basic shapes and numeric attributes with optional hex paint. Export as plain UTF-8 without processing instructions, styles, external references, text, script or a DTD. SVG still needs runtime sanitization at import. EPS is an opaque original with an EPS header and zero-origin integer bounding box. The validator never interprets PostScript. Provide a reviewed raster derivative.
+
+Initial conservative limits are 5 MiB and 16 million pixels per file, 16,000 pixels per side, 256 KiB per input record or license, 32 files per subject, 1,000 selected subjects, a 2 MiB catalog and at most 2,000 files totaling 32 MiB in the uncompressed bundle. Measure actual package size before expanding these limits. Keep build output outside this tree.
+
+## Independent review and withdrawal
+
+Require independent maintainer review on the protected branch. Verify the authorized origin of the checkout, compare the exact candidate against the proposed lock and inspect every included notice. No check can authenticate the reviewer named by a JSON field. Never mix private evidence into public records or issue comments.
+
+For a dispute, freeze builds using affected pins. Retire affected IDs and hashes in [the withdrawal register](collections/withdrawn.json). Remove affected files and selections, update or retire affected rights records and remove unused license texts. Never delete earlier register entries. Revalidate against the previous register, review a replacement commit and replace the marketplace pin or explicitly return it to empty. Notify affected operators using the subject and file ID, digest and revision. Offer local replacement instructions. Existing Git history, old ZIPs and imported WordPress attachments cannot be recalled by this workflow. Do not silently delete customer media.

@@ -46,3 +46,9 @@ wp-config.php
 # Note: If you wish to whitelist themes,
 # uncomment the next line
 #/wp-content/themes
+
+# Local tooling and derived outputs
+.venv/
+__pycache__/
+*.pyc
+/dist/

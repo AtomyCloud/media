@@ -1,0 +1,35 @@
+name: Validate media
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out trusted validation tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: policy
+          persist-credentials: false
+      - name: Check out the proposed data
+        uses: actions/checkout@v4
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validation dependencies
+        run: "python -m pip install --only-binary=:all: -r policy/requirements.txt"
+      - name: Validate data against trusted rules
+        run: python -I -B policy/tools/catalog.py --root candidate --previous policy/collections/withdrawn.json
+      - name: Run isolated validator regression tests
+        run: python -I -B policy/tests/test_catalog.py -v
